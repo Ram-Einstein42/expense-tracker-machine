@@ -3,28 +3,118 @@
 #include <string>
 #include <cstddef>
 #include <limits>
-int main()
+
+void displayMenu()
 {
     std::cout << "=================================\n";
     std::cout << "    PERSONAL EXPENSE TRACKER\n";
     std::cout << "=================================\n";
+    std::cout << "1. Add expense\n";
+    std::cout << "2. View all expenses\n";
+    std::cout << "3. View spending statistics\n";
+    std::cout << "4. Set budget\n";
+    std::cout << "5. View budget status\n";
+    std::cout << "6. Exit\n";
+    std::cout << "Enter your choice: ";
+}
+double calculateTotal(std::vector<double> expenseAmounts)
+{
+    double total = 0;
+    for (std::size_t i = 0; i < expenseAmounts.size(); i++)
+    {
+        total += expenseAmounts[i];
+    }
+    return total;
+}
+void displayExpenses(std::vector<std::string> expenseNames, std::vector<double> expenseAmounts)
+{
+    if (expenseAmounts.empty())
+    {
+        std::cout << "No expenses recorded yet.\n";
+    }
+    else
+    {
+        double expenseTotal = calculateTotal(expenseAmounts);
+        std::cout << "=================================\n";
+        std::cout << "          ALL EXPENSES\n";
+        std::cout << "=================================\n\n";
+
+        for (std::size_t i = 0; i < expenseNames.size(); i++)
+        {
+            std::cout << i + 1 << ". " << expenseNames[i] << " $" << expenseAmounts[i] << '\n';
+        }
+
+        std::cout << "\n=================================\n";
+        std::cout << "Total Expenses: " << expenseNames.size() << '\n';
+        std::cout << "Total Spent: $" << expenseTotal << '\n';
+        std::cout << "=================================\n\n";
+    }
+}
+void displayStatistics(std::vector<std::string> expenseNames, std::vector<double> expenseAmounts)
+{
+    if (expenseAmounts.empty())
+    {
+        std::cout << "No expenses available for statistics.\n";
+    }
+    else
+    {
+        double expenseTotal = calculateTotal(expenseAmounts);
+        std::size_t highestIndex = 0;
+        std::size_t lowestIndex = 0;
+        std::cout << "=================================\n";
+        std::cout << "          SPENDING STATISTICS\n";
+        std::cout << "=================================\n\n";
+        for (std::size_t i = 0; i < expenseAmounts.size(); i++)
+        {
+            if (expenseAmounts[i] > expenseAmounts[highestIndex])
+            {
+                highestIndex = i;
+            }
+            if (expenseAmounts[i] < expenseAmounts[lowestIndex])
+            {
+                lowestIndex = i;
+            }
+        }
+        std::cout << "Number of expenses: " << expenseAmounts.size() << '\n';
+        std::cout << "Total Spending: $ " << expenseTotal << '\n';
+        std::cout << "Average Expense: $" << expenseTotal / expenseAmounts.size() << '\n';
+        std::cout << "Highest Expense: " << expenseNames[highestIndex] << " ($" << expenseAmounts[highestIndex] << ")\n";
+        std::cout << "Lowest Expense: " << expenseNames[lowestIndex] << " ($" << expenseAmounts[lowestIndex] << ")\n";
+    }
+}
+
+void displayBudgetStatus(std::vector<double> expenseAmounts, double yourBudget)
+{
+    double totalSpent = 0;
+    totalSpent = calculateTotal(expenseAmounts);
+    std::cout << "=================================\n";
+    std::cout << "           BUDGET STATUS\n";
+    std::cout << "=================================\n\n";
+    if (yourBudget <= 0)
+    {
+        std::cout << "No budget has been set. Please select option 4 to set a budget.\n";
+    }
+    else
+    {
+        double remainingBudget = yourBudget - totalSpent;
+        double percentageUsed = (totalSpent / yourBudget) * 100;
+        std::cout << "Budget: $" << yourBudget << '\n';
+        std::cout << "Total spent: $" << totalSpent << '\n';
+        std::cout << "Remaining budget: $" << remainingBudget << '\n';
+        std::cout << "Budget used: " << percentageUsed << "%\n";
+        std::cout << "\n=================================\n\n";
+    }
+}
+int main()
+{
     int choice = {};
     double yourBudget = {};
 
     std::vector<std::string> expenseNames = {};
     std::vector<double> expenseAmounts = {};
-    // loop for options
     while (choice != 6)
     {
-        // options
-
-        std::cout << "1. Add expense\n";
-        std::cout << "2. View all expenses\n";
-        std::cout << "3. View spending statistics\n";
-        std::cout << "4. Set budget\n";
-        std::cout << "5. View budget status\n";
-        std::cout << "6. Exit\n";
-        std::cout << "Enter your choice: ";
+        displayMenu();
         if (!(std::cin >> choice))
         {
             std::cin.clear();
@@ -32,7 +122,6 @@ int main()
             std::cout << "Invalid input. Please enter a number.\n";
             continue;
         }
-
         switch (choice)
         {
         case 1:
@@ -64,64 +153,11 @@ int main()
             break;
         }
         case 2:
-
-            if (expenseAmounts.empty())
-            {
-                std::cout << "No expenses recorded yet.\n";
-            }
-            else
-            {
-                double expenseTotal = {};
-
-                std::cout << "=================================\n";
-                std::cout << "          ALL EXPENSES\n";
-                std::cout << "=================================\n\n";
-
-                for (std::size_t i = 0; i < expenseNames.size(); i++)
-                {
-                    std::cout << i + 1 << ". " << expenseNames[i] << " $" << expenseAmounts[i] << '\n';
-
-                    expenseTotal += expenseAmounts[i];
-                }
-
-                std::cout << "\n=================================\n";
-                std::cout << "Total Expenses: " << expenseNames.size() << '\n';
-                std::cout << "Total Spent: $" << expenseTotal << '\n';
-                std::cout << "=================================\n\n";
-            }
+            displayExpenses(expenseNames, expenseAmounts);
             break;
 
         case 3:
-            if (expenseAmounts.empty())
-            {
-                std::cout << "No expenses available for statistics.\n";
-            }
-            else
-            {
-                double expenseTotal = 0;
-                std::size_t highestIndex = 0;
-                std::size_t lowestIndex = 0;
-                std::cout << "=================================\n";
-                std::cout << "          SPENDING STATISTICS\n";
-                std::cout << "=================================\n\n";
-                for (std::size_t i = 0; i < expenseAmounts.size(); i++)
-                {
-                    expenseTotal += expenseAmounts[i];
-                    if (expenseAmounts[i] > expenseAmounts[highestIndex])
-                    {
-                        highestIndex = i;
-                    }
-                    if (expenseAmounts[i] < expenseAmounts[lowestIndex])
-                    {
-                        lowestIndex = i;
-                    }
-                }
-                std::cout << "Number of expenses: " << expenseAmounts.size() << '\n';
-                std::cout << "Total Spending: $ " << expenseTotal << '\n';
-                std::cout << "Average Expense: $" << expenseTotal / expenseAmounts.size() << '\n';
-                std::cout << "Highest Expense: " << expenseNames[highestIndex] << " ($" << expenseAmounts[highestIndex] << ")\n";
-                std::cout << "Lowest Expense: " << expenseNames[lowestIndex] << " ($" << expenseAmounts[lowestIndex] << ")\n";
-            }
+            displayStatistics(expenseNames, expenseAmounts);
             break;
 
         case 4:
@@ -165,32 +201,9 @@ int main()
         }
         case 5:
         {
-            double totalSpent = 0;
-            std::cout << "=================================\n";
-            std::cout << "           BUDGET STATUS\n";
-            std::cout << "=================================\n\n";
-            if (yourBudget <= 0)
-            {
-                std::cout << "No budget has been set. Please select option 4 to set a budget.\n";
-            }
-            else
-            {
-                for (std::size_t i = 0; i < expenseAmounts.size(); i++)
-                {
-                    totalSpent += expenseAmounts[i];
-                }
-                double remainingBudget = yourBudget - totalSpent;
-                double percentageUsed = (totalSpent / yourBudget) * 100;
-                std::cout << "Budget: $" << yourBudget << '\n';
-                std::cout << "Total spent: $" << totalSpent << '\n';
-                std::cout << "Remaining budget: $" << remainingBudget << '\n';
-                std::cout << "Budget used: " << percentageUsed << "%\n";
-                std::cout << "\n=================================\n\n";
-            }
-             break;
+            displayBudgetStatus(expenseAmounts, yourBudget);
+            break;
         }
-
-        
 
         case 6:
             std::cout << "Exiting Expense Tracker\n";
